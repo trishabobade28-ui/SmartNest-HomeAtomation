@@ -94,8 +94,8 @@ const EnquiryModal = ({ isOpen, onClose, initialProductId, initialObjectName }) 
     const text = encodeURIComponent(
       `Hello SmartNest! I am interested in learning more about: ${selectedProdName}.\n\nMy Details:\nName: ${formData.name || 'Visitor'}\nPhone: ${formData.phone || 'N/A'}\nMessage: ${formData.message || 'Please send brochure details.'}`
     );
-    // Open in new window (e.g. dummy support number 919999999999)
-    window.open(`https://wa.me/919999999999?text=${text}`, '_blank');
+    // Open in new window (e.g. dummy support number 918261936781)
+    window.open(`https://wa.me/918261936781?text=${text}`, '_blank');
   };
 
   return (

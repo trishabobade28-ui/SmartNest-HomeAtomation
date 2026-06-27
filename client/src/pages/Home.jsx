@@ -403,7 +403,7 @@ const Home = () => {
       {/* Floating WhatsApp Button */}
       <div className="fixed bottom-6 left-6 z-40">
         <a
-          href="https://wa.me/919999999999?text=Hello%20SmartNest!%20I'm%20interested%20in%20your%20home%20automation%20products."
+          href="https://wa.me/918261936781?text=Hello%20SmartNest!%20I'm%20interested%20in%20your%20home%20automation%20products."
           target="_blank"
           rel="noopener noreferrer"
           className="w-14 h-14 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 text-white flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110 transition duration-300 relative group cursor-pointer"

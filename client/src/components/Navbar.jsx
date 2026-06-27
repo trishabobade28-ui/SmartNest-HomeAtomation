@@ -188,7 +188,7 @@ const Navbar = () => {
             )}
  
             {/* Admin Dashboard */}
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <div className="flex items-center gap-2">
                 <Link
                   to="/admin/dashboard"
@@ -204,13 +204,6 @@ const Navbar = () => {
                   Logout Admin
                 </button>
               </div>
-            ) : (
-              <Link
-                to="/admin/login"
-                className="text-navy-light/65 hover:text-royal font-extrabold text-[9px] uppercase tracking-wider transition ml-2"
-              >
-                Admin Portal
-              </Link>
             )}
           </div>
  
@@ -290,7 +283,7 @@ const Navbar = () => {
               </Link>
             )}
  
-            {isAuthenticated ? (
+            {isAuthenticated && (
               <>
                 <Link
                   to="/admin/dashboard"
@@ -310,14 +303,6 @@ const Navbar = () => {
                   Logout Admin
                 </button>
               </>
-            ) : (
-              <Link
-                to="/admin/login"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-1.5 w-full bg-offwhite-dark text-navy-light py-2 rounded-xl border border-[#E8E1D6] text-xs font-bold"
-              >
-                <span>Admin Login</span>
-              </Link>
             )}
           </div>
         </div>

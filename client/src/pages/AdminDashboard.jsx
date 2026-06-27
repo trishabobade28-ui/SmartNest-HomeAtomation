@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
   FolderPlus, Plus, Edit, Trash2, CheckCircle2, XCircle, Clock,
-  FileCheck, Shield, HelpCircle, Upload, ListPlus, Sliders, Briefcase, PlusCircle, Check
+  FileCheck, Shield, HelpCircle, Upload, ListPlus, Sliders, Briefcase, PlusCircle, Check,
+  Search
 } from 'lucide-react';
 import API from '../services/api';
 import { toast } from 'react-toastify';
@@ -12,6 +13,8 @@ import { toast } from 'react-toastify';
 const AdminDashboard = () => {
   const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState('products'); // 'products' | 'categories' | 'brands' | 'enquiries'
+  const [productSearchQuery, setProductSearchQuery] = useState('');
+  const [modalSearchQuery, setModalSearchQuery] = useState('');
 
   // Data states
   const [products, setProducts] = useState([]);
@@ -75,6 +78,7 @@ const AdminDashboard = () => {
       name: '', sku: '', description: '', category: categories[0]?._id || '', brand: brands[0]?._id || '', tags: '', isActive: true, price: '', availabilityStatus: 'In Stock', features: '', image: ''
     });
     setProductSpecs([{ key: '', value: '' }]);
+    setModalSearchQuery('');
     setProductModalOpen(true);
   };
 
@@ -368,41 +372,65 @@ const AdminDashboard = () => {
       ) : (
         <div>
           {/* TAB 1: PRODUCTS LIST */}
-          {activeTab === 'products' && (
-            <div className="space-y-6">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-bold text-navy uppercase tracking-wider">Products Database</h3>
-                <button
-                  onClick={handleOpenProductCreate}
-                  className="btn-primary py-2.5 px-4 text-xs cursor-pointer"
-                >
-                  <PlusCircle size={15} />
-                  <span>Add Product</span>
-                </button>
-              </div>
+          {activeTab === 'products' && (() => {
+            const filteredProducts = products.filter((prod) => {
+              if (!productSearchQuery.trim()) return true;
+              const query = productSearchQuery.toLowerCase();
+              const name = prod.name ? prod.name.toLowerCase() : '';
+              const category = prod.category?.name ? prod.category.name.toLowerCase() : '';
+              const brand = prod.brand?.name ? prod.brand.name.toLowerCase() : '';
+              return name.includes(query) || category.includes(query) || brand.includes(query);
+            });
 
-              <div className="glass rounded-3xl border border-[#E8E1D6] overflow-hidden shadow-sm">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-offwhite-dark border-b border-[#E8E1D6] text-navy font-bold uppercase tracking-wider">
-                      <th className="p-4">Product Name</th>
-                      <th className="p-4">SKU</th>
-                      <th className="p-4">Category</th>
-                      <th className="p-4">Brand</th>
-                      <th className="p-4">Price</th>
-                      <th className="p-4">Availability</th>
-                      <th className="p-4">Status</th>
-                      <th className="p-4 text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.length === 0 ? (
-                      <tr>
-                        <td colSpan="8" className="p-8 text-center text-navy-light font-medium bg-offwhite">No products found. Click 'Add Product' to write one.</td>
+            return (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                  <h3 className="text-lg font-bold text-navy uppercase tracking-wider">Products Database</h3>
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="relative flex-1 sm:w-80">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <Search size={14} className="text-navy-light" />
+                      </span>
+                      <input
+                        type="text"
+                        value={productSearchQuery}
+                        onChange={(e) => setProductSearchQuery(e.target.value)}
+                        placeholder="Search products by name, category, or brand..."
+                        className="input-field pl-9 pr-4 py-2 border-[#E8E1D6] focus:border-royal focus:ring-royal rounded-xl text-xs"
+                      />
+                    </div>
+                    <button
+                      onClick={handleOpenProductCreate}
+                      className="btn-primary py-2.5 px-4 text-xs cursor-pointer shrink-0"
+                    >
+                      <PlusCircle size={15} />
+                      <span>Add Product</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="glass rounded-3xl border border-[#E8E1D6] overflow-hidden shadow-sm">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-offwhite-dark border-b border-[#E8E1D6] text-navy font-bold uppercase tracking-wider">
+                        <th className="p-4">Product Name</th>
+                        <th className="p-4">SKU</th>
+                        <th className="p-4">Category</th>
+                        <th className="p-4">Brand</th>
+                        <th className="p-4">Price</th>
+                        <th className="p-4">Availability</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4 text-center">Actions</th>
                       </tr>
-                    ) : (
-                      products.map((prod) => (
-                        <tr key={prod._id} className="border-b border-[#E8E1D6] hover:bg-offwhite-dark/50 bg-white transition">
+                    </thead>
+                    <tbody>
+                      {filteredProducts.length === 0 ? (
+                        <tr>
+                          <td colSpan="8" className="p-8 text-center text-navy-light font-bold bg-offwhite">No products found.</td>
+                        </tr>
+                      ) : (
+                        filteredProducts.map((prod) => (
+                          <tr key={prod._id} className="border-b border-[#E8E1D6] hover:bg-offwhite-dark/50 bg-white transition">
                           <td className="p-4 font-bold text-navy flex items-center gap-3">
                             <img src={prod.image} alt="" className="w-10 h-10 object-cover rounded-lg bg-offwhite border border-[#E8E1D6]" />
                             <span>{prod.name}</span>
@@ -452,7 +480,8 @@ const AdminDashboard = () => {
                 </table>
               </div>
             </div>
-          )}
+            );
+          })()}
 
           {/* TAB 2: CATEGORIES LIST */}
           {activeTab === 'categories' && (
@@ -582,6 +611,43 @@ const AdminDashboard = () => {
               {editingProduct ? 'Edit Catalog Product' : 'Add New Product'}
             </h3>
 
+            {/* Search Box to check existing products before adding */}
+            {!editingProduct && (
+              <div className="p-4 bg-offwhite-dark border border-[#E8E1D6] rounded-2xl space-y-3">
+                <label className="block text-navy-light font-bold uppercase tracking-wider text-[10px]">
+                  Check Existing Products
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Search size={14} className="text-navy-light" />
+                  </span>
+                  <input
+                    type="text"
+                    value={modalSearchQuery}
+                    onChange={(e) => setModalSearchQuery(e.target.value)}
+                    placeholder="Search existing products before adding..."
+                    className="input-field pl-9 pr-4 py-2 border-[#E8E1D6] focus:border-royal focus:ring-royal rounded-xl text-xs bg-white"
+                  />
+                </div>
+                {modalSearchQuery.trim() && (
+                  <div className="max-h-32 overflow-y-auto bg-white rounded-xl border border-[#E8E1D6] p-2 space-y-1 divide-y divide-[#E8E1D6]/40">
+                    {products.filter(p => p.name.toLowerCase().includes(modalSearchQuery.toLowerCase())).length === 0 ? (
+                      <p className="text-navy-light p-1 text-[11px]">No matching products found.</p>
+                    ) : (
+                      products
+                        .filter(p => p.name.toLowerCase().includes(modalSearchQuery.toLowerCase()))
+                        .map(p => (
+                          <div key={p._id} className="p-1 flex justify-between items-center text-[11px] hover:bg-offwhite-dark/50 transition">
+                            <span className="font-bold text-navy">{p.name}</span>
+                            <span className="text-royal font-medium">{p.category?.name} - {p.brand?.name}</span>
+                          </div>
+                        ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             <form onSubmit={handleProductSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -594,6 +660,14 @@ const AdminDashboard = () => {
                     className="input-field border-[#E8E1D6] focus:border-royal focus:ring-royal"
                     required
                   />
+                  {products.some(
+                    p => p.name.trim().toLowerCase() === productForm.name.trim().toLowerCase() && 
+                         (!editingProduct || p._id !== editingProduct._id)
+                  ) && (
+                    <p className="text-rose-600 font-bold mt-1.5 text-[10px] leading-tight">
+                      Product already exists. Consider editing the existing product instead.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-navy-light font-semibold uppercase tracking-wider mb-2">SKU Reference *</label>

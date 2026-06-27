@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -31,6 +31,34 @@ import CustomerAuth from './pages/CustomerAuth';
 import UserDashboard from './pages/UserDashboard';
 import AIChatbot from './components/AIChatbot';
 
+// Listener for secret admin shortcut: Ctrl + Shift + A
+const AdminShortcutListener = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        const active = document.activeElement;
+        if (
+          active &&
+          (active.tagName === 'INPUT' ||
+           active.tagName === 'TEXTAREA' ||
+           active.isContentEditable)
+        ) {
+          return;
+        }
+        e.preventDefault();
+        navigate('/admin/login');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigate]);
+
+  return null;
+};
+
 // Layout wrapper to inject navbar and footer dynamically based on path
 const AppLayout = () => {
   return (
@@ -49,6 +77,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <AuthProvider>
       <Router>
+        <AdminShortcutListener />
         <Routes>
           {/* Intro does NOT render header and footer */}
           <Route path="/" element={<Intro />} />
@@ -73,6 +102,17 @@ ReactDOM.createRoot(document.getElementById('root')).render(
                 </ProtectedRoute>
               } 
             />
+            {['/admin/products', '/admin/add-product', '/admin/orders', '/admin/users'].map(path => (
+              <Route 
+                key={path}
+                path={path}
+                element={
+                  <ProtectedRoute>
+                    <Navigate to="/admin/dashboard" replace />
+                  </ProtectedRoute>
+                }
+              />
+            ))}
             {/* Catch-all */}
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Route>

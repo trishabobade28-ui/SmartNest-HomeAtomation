@@ -57,7 +57,7 @@ const Contact = () => {
     const text = encodeURIComponent(
       `Hello SmartNest! I am visiting your contact page and would like to learn more about your home automation integrations.`
     );
-    window.open(`https://wa.me/919999999999?text=${text}`, '_blank');
+    window.open(`https://wa.me/918261936781?text=${text}`, '_blank');
   };
 
   return (
@@ -93,7 +93,7 @@ const Contact = () => {
               </div>
               <div className="flex items-center gap-4">
                 <Phone className="text-royal shrink-0" size={20} />
-                <span>+91 99999 99999</span>
+                <span>+91 82619 36781</span>
               </div>
               <div className="flex items-center gap-4">
                 <Mail className="text-royal shrink-0" size={20} />
